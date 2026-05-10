@@ -29,8 +29,7 @@ type IconNotifier interface {
 }
 
 // OngoingNotifier is a notifier that can display an ongoing notification.
-// Some platforms (currently Android) support persistent notifications and
-// will implement this optional interface.
+// No platform in this build implements this optional interface.
 type OngoingNotifier interface {
 	Notifier
 	// CreateOngoingNotification creates a notification that cannot be dismissed

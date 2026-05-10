@@ -36,11 +36,14 @@ func isDark() (bool, error) {
 }
 
 func isReducedMotion() (bool, error) {
-	disabled := true
-	r, _, _ := _SystemParameters.Call(uintptr(_GetClientAreaAnimation), 0, uintptr(unsafe.Pointer(&disabled)), 0)
+	// SystemParametersInfoW writes a Win32 BOOL (4 bytes / int32) through
+	// pvParam. Passing a Go *bool (1 byte) lets the syscall stomp on
+	// adjacent stack memory.
+	var enabled int32
+	r, _, _ := _SystemParameters.Call(uintptr(_GetClientAreaAnimation), 0, uintptr(unsafe.Pointer(&enabled)), 0)
 	if r == 0 {
 		return false, ErrNotAvailableAPI
 	}
 
-	return !disabled, nil
+	return enabled == 0, nil
 }

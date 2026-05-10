@@ -233,6 +233,7 @@ func (o *overflowMenu) configureOverflow(gtx C, th *material.Theme, barPos Verti
 // NewAppBar creates and initializes an App Bar.
 func NewAppBar(modal *ModalLayer) *AppBar {
 	ab := &AppBar{
+		ModalLayer: modal,
 		overflowMenu: overflowMenu{
 			ModalLayer: modal,
 		},
@@ -479,6 +480,7 @@ func (a AppBarOverflowActionClicked) String() string {
 
 // Events returns a slice of all AppBarActions to occur since the last frame.
 func (a *AppBar) Events(gtx layout.Context) []AppBarEvent {
+	a.initialize()
 	var out []AppBarEvent
 	if clicked := a.NavigationButton.Clicked(gtx); clicked && a.contextualAnim.Visible() {
 		a.contextualAnim.Disappear(gtx.Now)

@@ -10,16 +10,6 @@ import (
 	"os"
 )
 
-func max(ints ...uint32) uint32 {
-	max := uint32(0)
-	for _, i := range ints {
-		if i > max {
-			max = i
-		}
-	}
-	return max
-}
-
 func main() {
 	flag.Usage = func() {
 		fmt.Fprintf(flag.CommandLine.Output(), `%s converts a black and white png image into a java int array.

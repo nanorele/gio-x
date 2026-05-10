@@ -162,7 +162,12 @@ func (s Stroke) Op(ops *op.Ops) clip.Op {
 			contour = append(contour, stroke.QuadraticSegment(stroke.Point(pen), stroke.Point(seg.args[0]), stroke.Point(seg.args[1])))
 			pen = seg.args[1]
 		case segOpCubeTo:
-			contour = append(contour, stroke.Segment{stroke.Point(pen), stroke.Point(seg.args[0]), stroke.Point(seg.args[1]), stroke.Point(seg.args[2])})
+			contour = append(contour, stroke.Segment{
+				Start: stroke.Point(pen),
+				CP1:   stroke.Point(seg.args[0]),
+				CP2:   stroke.Point(seg.args[1]),
+				End:   stroke.Point(seg.args[2]),
+			})
 			pen = seg.args[2]
 		case segOpArcTo:
 			var (

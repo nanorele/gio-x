@@ -9,7 +9,7 @@ import (
 	"bytes"
 	"fmt"
 	"image/color"
-	"io/ioutil"
+	"io"
 	"math"
 	"regexp"
 	"strings"
@@ -46,13 +46,22 @@ type gioNodeRenderer struct {
 	Current      richtext.SpanStyle
 	OrderedList  bool
 	OrderedIndex int
+	// listStack saves outer list state when entering a nested list so that
+	// the outer list's numbering and ordered/unordered kind survive after
+	// the nested list ends.
+	listStack []listFrame
+}
+
+type listFrame struct {
+	ordered bool
+	index   int
 }
 
 func newNodeRenderer() *gioNodeRenderer {
 	return &gioNodeRenderer{}
 }
 
-// CommitCurrent compies the state of the Current field and appends it to
+// CommitCurrent copies the state of the Current field and appends it to
 // TextObjects. This finalizes the content and style of that section of text.
 func (g *gioNodeRenderer) CommitCurrent() {
 	g.TextObjects = append(g.TextObjects, g.Current.DeepCopy())
@@ -101,23 +110,33 @@ func (g *gioNodeRenderer) AppendNewline() {
 	g.TextObjects[len(g.TextObjects)-1].Content += "\n"
 }
 
-// EnsureSeparationFromPrevious ensures that next text object will be
-// visually separated from the previous by a blank line. It achieves
-// this by inserting a synthetic label containing only newlines if
-// necessary.
+// EnsureSeparationFromPrevious ensures that the next text object will be
+// visually separated from the previous by a blank line. It counts the
+// trailing newlines across consecutive spans (not just the last one) and
+// commits enough to reach exactly two trailing newlines.
 func (g *gioNodeRenderer) EnsureSeparationFromPrevious() {
 	if len(g.TextObjects) < 1 {
 		return
 	}
-	last := g.TextObjects[len(g.TextObjects)-1]
-	if !strings.HasSuffix(last.Content, "\n\n") {
-		if strings.HasSuffix(last.Content, "\n") {
-			g.Current.Content = "\n"
-		} else {
-			g.Current.Content = "\n\n"
+	trailing := 0
+loop:
+	for i := len(g.TextObjects) - 1; i >= 0; i-- {
+		c := g.TextObjects[i].Content
+		for j := len(c) - 1; j >= 0; j-- {
+			if c[j] != '\n' {
+				break loop
+			}
+			trailing++
+			if trailing >= 2 {
+				return
+			}
 		}
-		g.CommitCurrent()
 	}
+	if trailing >= 2 {
+		return
+	}
+	g.Current.Content = strings.Repeat("\n", 2-trailing)
+	g.CommitCurrent()
 }
 
 func (g *gioNodeRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
@@ -222,9 +241,15 @@ func (g *gioNodeRenderer) renderList(w util.BufWriter, source []byte, node ast.N
 	n := node.(*ast.List)
 	if entering {
 		g.EnsureSeparationFromPrevious()
+		g.listStack = append(g.listStack, listFrame{ordered: g.OrderedList, index: g.OrderedIndex})
 		g.OrderedList = n.IsOrdered()
 		g.OrderedIndex = 1
-	} else {
+	} else if len(g.listStack) > 0 {
+		top := len(g.listStack) - 1
+		frame := g.listStack[top]
+		g.listStack = g.listStack[:top]
+		g.OrderedList = frame.ordered
+		g.OrderedIndex = frame.index
 	}
 	return ast.WalkContinue, nil
 }
@@ -385,11 +410,11 @@ func NewRenderer() *Renderer {
 	return &Renderer{md: md, nr: nr}
 }
 
-// this regex matches a :// with one or more character that isn't whitespace
-// a square bracket, or a parentheses on either side. It seems to reliably
-// detect content that should be hyperlinked without actually matching
-// markdown link syntax.
-var urlExp = regexp.MustCompile(`(^|\s)([^([\s]+://[^)\]\s]+)`)
+// urlExp matches a bare URL (containing "://") for auto-link rewriting. The
+// URL body is bounded by whitespace, parentheses, or square brackets on both
+// sides so that the rewrite to "[$2]($2)" can never produce unbalanced
+// markdown link syntax for URLs that themselves contain "(" or "[".
+var urlExp = regexp.MustCompile(`(^|\s)([^([\s]+://[^()\[\]\s]+)`)
 
 // Render transforms the provided src markdown into gio richtext using the
 // fonts and styles defined by the given theme.
@@ -397,46 +422,50 @@ func (r *Renderer) Render(src []byte) ([]richtext.SpanStyle, error) {
 	if bytes.Contains(src, []byte("://")) {
 		src = urlExp.ReplaceAll(src, []byte("$1[$2]($2)"))
 	}
-	if r.Config.DefaultSize == 0 {
-		r.Config.DefaultSize = 16
+	// Work on a local copy so that mutating r.Config between calls (e.g.
+	// changing DefaultSize) re-derives dependent defaults instead of
+	// using stale values cached on r.Config from the previous call.
+	cfg := r.Config
+	if cfg.DefaultSize == 0 {
+		cfg.DefaultSize = 16
 	}
-	if r.Config.H6Size == 0 {
-		r.Config.H6Size = unit.Sp(math.Round(1.2 * float64(r.Config.DefaultSize)))
+	if cfg.H6Size == 0 {
+		cfg.H6Size = unit.Sp(math.Round(1.2 * float64(cfg.DefaultSize)))
 	}
-	if r.Config.H5Size == 0 {
-		r.Config.H5Size = unit.Sp(math.Round(1.2 * float64(r.Config.H6Size)))
+	if cfg.H5Size == 0 {
+		cfg.H5Size = unit.Sp(math.Round(1.2 * float64(cfg.H6Size)))
 	}
-	if r.Config.H4Size == 0 {
-		r.Config.H4Size = unit.Sp(math.Round(1.2 * float64(r.Config.H5Size)))
+	if cfg.H4Size == 0 {
+		cfg.H4Size = unit.Sp(math.Round(1.2 * float64(cfg.H5Size)))
 	}
-	if r.Config.H3Size == 0 {
-		r.Config.H3Size = unit.Sp(math.Round(1.2 * float64(r.Config.H4Size)))
+	if cfg.H3Size == 0 {
+		cfg.H3Size = unit.Sp(math.Round(1.2 * float64(cfg.H4Size)))
 	}
-	if r.Config.H2Size == 0 {
-		r.Config.H2Size = unit.Sp(math.Round(1.2 * float64(r.Config.H3Size)))
+	if cfg.H2Size == 0 {
+		cfg.H2Size = unit.Sp(math.Round(1.2 * float64(cfg.H3Size)))
 	}
-	if r.Config.H1Size == 0 {
-		r.Config.H1Size = unit.Sp(math.Round(1.2 * float64(r.Config.H2Size)))
+	if cfg.H1Size == 0 {
+		cfg.H1Size = unit.Sp(math.Round(1.2 * float64(cfg.H2Size)))
 	}
-	if r.Config.DefaultColor == (color.NRGBA{}) {
-		r.Config.DefaultColor = color.NRGBA{A: 255}
+	if cfg.DefaultColor == (color.NRGBA{}) {
+		cfg.DefaultColor = color.NRGBA{A: 255}
 	}
-	if r.Config.MonospaceFont == (font.Font{}) {
-		r.Config.MonospaceFont = font.Font{
+	if cfg.MonospaceFont == (font.Font{}) {
+		cfg.MonospaceFont = font.Font{
 			Typeface: "monospace",
-			Weight:   r.Config.DefaultFont.Weight,
-			Style:    r.Config.DefaultFont.Style,
+			Weight:   cfg.DefaultFont.Weight,
+			Style:    cfg.DefaultFont.Style,
 		}
 	}
-	if r.Config.InteractiveColor == (color.NRGBA{}) {
+	if cfg.InteractiveColor == (color.NRGBA{}) {
 		// Match the default material theme primary color.
-		r.Config.InteractiveColor = color.NRGBA{R: 0x3f, G: 0x51, B: 0xb5, A: 255}
+		cfg.InteractiveColor = color.NRGBA{R: 0x3f, G: 0x51, B: 0xb5, A: 255}
 	}
-	r.nr.Config = r.Config
-	r.nr.UpdateCurrentColor(r.Config.DefaultColor)
-	r.nr.UpdateCurrentFont(r.Config.DefaultFont)
-	r.nr.UpdateCurrentSize(r.Config.DefaultSize)
-	if err := r.md.Convert(src, ioutil.Discard); err != nil {
+	r.nr.Config = cfg
+	r.nr.UpdateCurrentColor(cfg.DefaultColor)
+	r.nr.UpdateCurrentFont(cfg.DefaultFont)
+	r.nr.UpdateCurrentSize(cfg.DefaultSize)
+	if err := r.md.Convert(src, io.Discard); err != nil {
 		return nil, err
 	}
 	return r.nr.Result(), nil

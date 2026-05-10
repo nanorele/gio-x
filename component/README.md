@@ -20,9 +20,7 @@ The list of currently-Implemented components follows:
 ### Navigation Drawer (static and modal)
 
 The navigation drawer [specified here](https://material.io/components/navigation-drawer) is mostly implemented by the type
-`NavDrawer`, and the modal variant can be created with a `ModalNavDrawer`. The modal variant looks like this:
-
-![modal navigation drawer example screenshot](https://git.sr.ht/~whereswaldon/gio-x/blob/main/component/img/modal-nav.png)
+`NavDrawer`, and the modal variant can be created with a `ModalNavDrawer`.
 
 Features:
 - Animated drawer open/close.
@@ -41,15 +39,7 @@ Known issues:
 ### App Bar (Top and Bottom)
 
 The App Bar [specified here](https://material.io/components/app-bars-top) is mostly implemented by the type
-`AppBar`. It looks like this:
-
-Normal state:
-
-![modal navigation drawer example screenshot](https://git.sr.ht/~whereswaldon/gio-x/blob/main/component/img/app-bar-top.png)
-
-Contextual state:
-
-![modal navigation drawer example screenshot](https://git.sr.ht/~whereswaldon/gio-x/blob/main/component/img/app-bar-top-contextual.png)
+`AppBar`, supporting both a normal and a contextual state.
 
 Features:
  - Action buttons and overflow menu contents can be changed easily.
@@ -105,15 +95,11 @@ nonetheless.
 
 The `Menu` type defines contextual menus as described [here](https://material.io/components/menus).
 
-![first menu example screenshot](https://git.sr.ht/~whereswaldon/gio-x/blob/main/component/img/menu1.png)
-
 Known issues:
 - Does not support nested submenus (yet).
 
 The `MenuItem` type provides widgets suitable for use within the Menu, though
-any widget can be used. Here are some `MenuItem`s in action:
-
-![second menu example screenshot](https://git.sr.ht/~whereswaldon/gio-x/blob/main/component/img/menu2.png)
+any widget can be used.
 
 ### ContextArea
 
@@ -130,5 +116,3 @@ Known issues:
 ### Tooltips
 
 The `Tooltip`, `TipArea`, and `TipIconButtonStyle` types define a tooltip, a contextual area for displaying tooltips (on hover and long-press), and a wrapper around `material.IconButtonStyle` that provides a tooltip for the button.
-
-![tooltip example screenshot](https://git.sr.ht/~whereswaldon/gio-x/blob/main/component/img/tooltip.png)

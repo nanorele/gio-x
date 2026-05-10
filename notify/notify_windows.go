@@ -21,9 +21,13 @@ func newNotifier() (Notifier, error) {
 
 // CreateNotification pushes a notification to windows.
 // Note; cancellation is not implemented.
+//
+// AppID is intentionally left empty: the toast library falls back to the
+// calling executable's identity, which is the correct grouping key.
+// Setting AppID to the per-notification title (the previous behavior) broke
+// Windows toast grouping and history.
 func (m *windowsNotifier) CreateNotification(title, text string) (Notification, error) {
 	return noop{}, (&toast.Notification{
-		AppID: title,
 		Title: title,
 		Body:  text,
 		Icon:  m.icon,

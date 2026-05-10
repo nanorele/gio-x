@@ -1,5 +1,5 @@
-//go:build !js && !windows && !android && !linux
-// +build !js,!windows,!android,!linux
+//go:build !js && !windows && !linux
+// +build !js,!windows,!linux
 
 package battery
 

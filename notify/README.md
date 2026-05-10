@@ -10,9 +10,8 @@ This repo is experimental, and does not have a stable interface. Currently nioti
 only supports the following OSes:
 
 - linux (x11/wayland doesn't matter so long as dbus is used for notifications)
-- android
+- windows
 - macOS (support is preliminary; some code-signing-related issues)
-- iOS (support is preliminary; some code-signing-related issues)
 
 ## Use
 

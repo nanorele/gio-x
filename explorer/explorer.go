@@ -37,7 +37,7 @@ type Explorer struct {
 
 // active holds all explorer currently active, that may necessary for callback functions.
 //
-// Some OSes (Android, iOS, macOS) may call Golang exported functions as callback, but we need
+// Some OSes (macOS) may call Golang exported functions as callback, but we need
 // someway to link that callback with the respective explorer, in order to give them a response.
 //
 // In that case, a construction like `callback(..., id int32)` is used. Then, it's possible to get the explorer

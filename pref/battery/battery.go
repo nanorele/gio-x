@@ -14,7 +14,7 @@ var (
 
 	// ErrNoSystemBattery indicates that the current device doesn't use batteries.
 	//
-	// Some APIs (like Android and JS) don't provide a mechanism to determine whether the machine uses batteries or not.
+	// Some APIs (like JS) don't provide a mechanism to determine whether the machine uses batteries or not.
 	// In such a case ErrNoSystemBattery will never be returned.
 	ErrNoSystemBattery = errors.New("pref: device isn't battery-powered")
 )

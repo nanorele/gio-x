@@ -71,10 +71,15 @@ type _SystemPowerStatus struct {
 }
 
 func powerStatus() (resp _SystemPowerStatus, err error) {
-	r, _, err := _GetSystemPowerStatus.Call(uintptr(unsafe.Pointer(&resp)))
+	// On the Win32 lazyDLL.Call path, the returned err is non-nil even on
+	// success (it's syscall.Errno(0) formatted as a Go error). The actual
+	// success/failure signal is the BOOL return value: r == 0 means failure.
+	r, _, callErr := _GetSystemPowerStatus.Call(uintptr(unsafe.Pointer(&resp)))
 	if r == 0 {
-		return resp, err
+		if callErr != nil {
+			return resp, callErr
+		}
+		return resp, ErrNotAvailableAPI
 	}
-
 	return resp, nil
 }

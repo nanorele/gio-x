@@ -1,5 +1,5 @@
-//go:build !js && !windows && !android && !darwin
-// +build !js,!windows,!android,!darwin
+//go:build !js && !windows && !darwin
+// +build !js,!windows,!darwin
 
 package theme
 

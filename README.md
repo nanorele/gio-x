@@ -1,58 +1,38 @@
-## gio-x
+# gio-x
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/nanorele/gio-x.svg)](https://pkg.go.dev/github.com/nanorele/gio-x)
 
-This repository hosts `github.com/nanorele/gio-x`. Two kinds of package exist in this namespace. Some are extensions that will eventually be merged into `github.com/nanorele/gio`'s core repository once their APIs stabilize and their value to the community is proven. The rest are extensions to Gio that are not likely to be needed by every application and require new dependencies. These will likely never be merged to the core repository, but will be maintained here.
+Desktop-focused fork of [`gio-x`](https://git.sr.ht/~whereswaldon/gio-x) — extension packages for the [Gio](https://github.com/nanorele/gio) UI toolkit. Mobile (Android/iOS) backends have been dropped; only Linux, macOS, Windows and JS/Wasm are supported.
 
-This table describes the current status of each package in `github.com/nanorele/gio-x`:
+## Packages
 
-| Name        | Purpose                                     | Intended for core? | Non-core dependencies? | API Stability |
-| ----------- | ------------------------------------------- | ------------------ | ---------------------- | ------------- |
-| colorpicker | Widgets for choosing colors                 | uncertain          | no                     | unstable      |
-| component   | Material.io components                      | uncertain          | no                     | unstable      |
-| haptic      | Haptic feedback for mobile devices          | no                 | yes                    | unstable      |
-| notify      | Background notifications                    | no                 | yes                    | unstable      |
-| outlay      | Extra layouts                               | yes                | no                     | unstable      |
-| pref        | Query user/device preferences               | no                 | yes                    | unstable      |
-| richtext    | Printing text objects with different styles | uncertain          | no                     | unstable      |
-| explorer    | Opening a native file dialog                | uncertain          | yes                    | unstable      |
-| markdown    | Rendering markdown text as richtext         | uncertain          | yes                    | unstable      |
-| stroke      | Complex stroked path support                | no                 | no                     | unstable      |
+| Package       | Purpose                                              |
+| ------------- | ---------------------------------------------------- |
+| `colorpicker` | Widgets for choosing colors                          |
+| `component`   | Material design components (app bar, menus, sheets…) |
+| `debug`       | Constraint-editor and layout-debug helpers           |
+| `explorer`    | Native file open/save dialogs                        |
+| `haptic`      | Haptic feedback (no-op on desktop)                   |
+| `markdown`    | Render markdown text into richtext spans             |
+| `notify`      | System notifications                                 |
+| `outlay`      | Extra layouts (grid, fan, flow, multi-list…)         |
+| `pref`        | Query OS preferences (battery, locale, theme)        |
+| `richtext`    | Spans of styled text with metadata                   |
+| `stroke`      | Complex stroked-path support                         |
+| `styledtext`  | Mixed-style inline text                              |
 
-## Contributing
+## Install
 
-Report bugs on the [gio issue tracker](https://todo.sr.ht/~eliasnaur/gio) with the prefix `gio-x:` in your issue title.
+```sh
+go get github.com/nanorele/gio-x
+```
 
-Ask questions on the [gio discussion mailing list](https://lists.sr.ht/~eliasnaur/gio).
+Requires Go 1.26 or newer.
 
-Send patches on the [gio patches mailing list](https://lists.sr.ht/~eliasnaur/gio-patches) with the subject line prefix `[PATCH gio-x]`
+## Status
 
-All patches should be Signed-off to indicate conformance with the [LICENSE](https://git.sr.ht/~whereswaldon/gio-x/tree/main/LICENSE) of this repo.
-
-## Tags
-
-Pre-1.0 tags are provided for reference only, and do not designate releases with ongoing support. Bugfixes will not be backported to older tags.
-
-Tags follow semantic versioning. In particular, as the major version is zero:
-
-- breaking API or behavior changes will increment the *minor* version component.
-- non-breaking changes will increment the *patch* version component.
-
-## Maintainers
-
-This repository is primarily maintained by Chris Waldon.
+APIs are unstable. Pin to a specific commit or tag in `go.mod`.
 
 ## License
 
-Dual MIT/Unlicense; same as Gio
-
-## Support
-
-If gio provides value to you, please consider supporting one or more of its developers and maintainers:
-
-Elias Naur:
-https://github.com/sponsors/eliasnaur
-
-Chris Waldon:
-https://github.com/sponsors/whereswaldon
-https://liberapay.com/whereswaldon
+Dual MIT / Unlicense — same as Gio.

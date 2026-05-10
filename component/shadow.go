@@ -273,6 +273,12 @@ func gradientBox(ops *op.Ops, r image.Rectangle, rr, spread int, col color.NRGBA
 	}.Op(ops))
 }
 
+// The following helpers are referenced by the commented-out radial-gradient
+// implementation inside gradientBox above. They are kept so that re-enabling
+// that implementation (when gio core gains radial gradients) is a one-line
+// change rather than a re-write.
+
+//lint:ignore U1000 retained for the commented-out radial-gradient implementation in gradientBox
 func imageRect(r image.Rectangle) image.Rectangle {
 	return image.Rectangle{
 		Min: image.Point{
@@ -286,6 +292,7 @@ func imageRect(r image.Rectangle) image.Rectangle {
 	}
 }
 
+//lint:ignore U1000 retained for the commented-out radial-gradient implementation in gradientBox
 func round(r image.Rectangle) image.Rectangle {
 	return image.Rectangle{
 		Min: image.Point{
@@ -307,7 +314,14 @@ func outset(r image.Rectangle, rr int) image.Rectangle {
 	return r
 }
 
-func topLeft(r image.Rectangle) image.Point     { return r.Min }
-func topRight(r image.Rectangle) image.Point    { return image.Point{X: r.Max.X, Y: r.Min.Y} }
+//lint:ignore U1000 retained for the commented-out radial-gradient implementation in gradientBox
+func topLeft(r image.Rectangle) image.Point { return r.Min }
+
+//lint:ignore U1000 retained for the commented-out radial-gradient implementation in gradientBox
+func topRight(r image.Rectangle) image.Point { return image.Point{X: r.Max.X, Y: r.Min.Y} }
+
+//lint:ignore U1000 retained for the commented-out radial-gradient implementation in gradientBox
 func bottomRight(r image.Rectangle) image.Point { return r.Max }
-func bottomLeft(r image.Rectangle) image.Point  { return image.Point{X: r.Min.X, Y: r.Max.Y} }
+
+//lint:ignore U1000 retained for the commented-out radial-gradient implementation in gradientBox
+func bottomLeft(r image.Rectangle) image.Point { return image.Point{X: r.Min.X, Y: r.Max.Y} }

@@ -150,8 +150,6 @@ func rectAbs(gtx C, w, h int, color color.NRGBA) D {
 type State struct {
 	R, G, B, A widget.Float
 	widget.Editor
-
-	changed bool
 }
 
 // SetColor changes the color represented by the colorpicker.
@@ -173,24 +171,36 @@ func (s State) Color() color.NRGBA {
 	}
 }
 
+// clampToByte saturates v to [0, 1] before scaling to [0, 255]; without this,
+// a slider value slightly over 1.0 wraps modulo 256 instead of reaching 255.
+func clampToByte(v float32) uint8 {
+	if v < 0 {
+		return 0
+	}
+	if v > 1 {
+		return 255
+	}
+	return uint8(v * 255)
+}
+
 // Red returns the red value of the currently selected color.
 func (s State) Red() uint8 {
-	return uint8(s.R.Value * 255)
+	return clampToByte(s.R.Value)
 }
 
 // Green returns the green value of the currently selected color.
 func (s State) Green() uint8 {
-	return uint8(s.G.Value * 255)
+	return clampToByte(s.G.Value)
 }
 
 // Blue returns the blue value of the currently selected color.
 func (s State) Blue() uint8 {
-	return uint8(s.B.Value * 255)
+	return clampToByte(s.B.Value)
 }
 
 // Alpha returns the alpha value of the currently selected color.
 func (s State) Alpha() uint8 {
-	return uint8(s.A.Value * 255)
+	return clampToByte(s.A.Value)
 }
 
 // Update handles all state updates from the underlying widgets.
@@ -264,13 +274,15 @@ func (p PickerStyle) Layout(gtx layout.Context) layout.Dimensions {
 	// past the sliders vertically
 	margin := gtx.Dp(unit.Dp(4))
 	sampleWidth, sampleHeight := leftSideDims.Size.X, rightSideDims.Size.Y-leftSideDims.Size.Y
+	if sampleHeight < 0 {
+		sampleHeight = 0
+	}
 
 	// lay everything out for real, starting with the editor/label
 	layoutLeft.Add(gtx.Ops)
 
 	// offset downwards and lay out the color sample
-	var stack op.TransformStack
-	stack = op.Offset(image.Pt(margin, leftSideDims.Size.Y)).Push(gtx.Ops)
+	stack := op.Offset(image.Pt(margin, leftSideDims.Size.Y)).Push(gtx.Ops)
 	rectAbs(gtx, sampleWidth-(2*margin), sampleHeight-(2*margin), p.State.Color())
 	stack.Pop()
 
@@ -326,13 +338,6 @@ func (p PickerStyle) layoutLeftPane(gtx C) D {
 		}),
 	)
 	return dims
-}
-
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
 }
 
 func (p PickerStyle) layoutSliders(gtx C) D {

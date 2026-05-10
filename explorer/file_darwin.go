@@ -106,7 +106,7 @@ func (f *File) Close() error {
 }
 
 func getError(file C.CFTypeRef) error {
-	// file will be 0 if the current device doesn't match with @available (i.e older than iOS 13).
+	// file will be 0 if the current device doesn't match with @available (i.e older than macOS 10.15).
 	if file == 0 {
 		return ErrNotAvailable
 	}

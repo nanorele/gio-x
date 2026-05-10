@@ -27,7 +27,6 @@ func (e *Explorer) exportFile(name string) (io.WriteCloser, error) {
 
 func (e *Explorer) importFile(extensions ...string) (io.ReadCloser, error) {
 	// TODO: Replace with "File System Access API" when that becomes available on most browsers.
-	// BUG: Not work on iOS/Safari.
 
 	// It's not possible to know if the user closes the file-picker dialog, so an new channel is needed.
 	r := make(chan result)

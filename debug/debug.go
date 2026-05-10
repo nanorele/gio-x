@@ -36,28 +36,25 @@ var (
 )
 
 func init() {
-	mapLock.Lock()
-	defer mapLock.Unlock()
 	stateMap = make(map[any]*ConstraintEditor)
-	shaperLock.Lock()
-	defer shaperLock.Unlock()
 	coll, _ := opentype.ParseCollection(gomono.TTF)
 	shaper = text.NewShaper(text.NoSystemFonts(), text.WithCollection(coll))
 }
 
 func getTag(tag any) *ConstraintEditor {
-	var state *ConstraintEditor
-	func() {
-		mapLock.RLock()
-		defer mapLock.RUnlock()
-		state = stateMap[tag]
-	}()
-	if state == nil {
-		mapLock.Lock()
-		defer mapLock.Unlock()
-		state = &ConstraintEditor{}
-		stateMap[tag] = state
+	mapLock.RLock()
+	state := stateMap[tag]
+	mapLock.RUnlock()
+	if state != nil {
+		return state
 	}
+	mapLock.Lock()
+	defer mapLock.Unlock()
+	if state = stateMap[tag]; state != nil {
+		return state
+	}
+	state = &ConstraintEditor{}
+	stateMap[tag] = state
 	return state
 }
 

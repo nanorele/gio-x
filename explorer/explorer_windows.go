@@ -76,11 +76,18 @@ func (e *Explorer) exportFile(name string) (io.WriteCloser, error) {
 	pathUTF16 := make([]uint16, _FilePathLength)
 	copy(pathUTF16, windows.StringToUTF16(name))
 
+	ext := filepath.Ext(name)
+	var fileExtension uint16
+	if ext != "" {
+		if i := strings.Index(name, ext); i >= 0 {
+			fileExtension = uint16(i)
+		}
+	}
 	open := _OpenFileName{
 		File:          &pathUTF16[0],
 		MaxFile:       _FilePathLength,
-		Filter:        buildFilter([]string{filepath.Ext(name)}),
-		FileExtension: uint16(strings.Index(name, filepath.Ext(name))),
+		Filter:        buildFilter([]string{ext}),
+		FileExtension: fileExtension,
 		Flags:         _FlagOverwritePrompt,
 		StructSize:    _OpenFileStructLength,
 	}
@@ -149,11 +156,22 @@ func (e *Explorer) importFiles(extensions ...string) ([]io.ReadCloser, error) {
 		}
 	}
 
-	// The first element is the directory, append it to each filename
-	dir := paths[0]
-	filePaths := make([]string, len(paths)-1)
-	for i, file := range paths[1:] {
-		filePaths[i] = filepath.Join(dir, file)
+	if len(paths) == 0 {
+		return nil, ErrUserDecline
+	}
+
+	// The first element is the directory, append it to each filename. If only one
+	// path was returned, the user picked a single file and that path is already
+	// absolute.
+	var filePaths []string
+	if len(paths) == 1 {
+		filePaths = paths
+	} else {
+		dir := paths[0]
+		filePaths = make([]string, len(paths)-1)
+		for i, file := range paths[1:] {
+			filePaths[i] = filepath.Join(dir, file)
+		}
 	}
 
 	if len(filePaths) == 0 {

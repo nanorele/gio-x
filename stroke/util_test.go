@@ -9,7 +9,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
-	"io/ioutil"
+	"os"
 	"path/filepath"
 	"strconv"
 	"testing"
@@ -17,17 +17,30 @@ import (
 	"golang.org/x/image/colornames"
 
 	"github.com/nanorele/gio/gpu/headless"
-	"github.com/nanorele/gio/internal/f32color"
 	"github.com/nanorele/gio/op"
 )
+
+// rgbaToNRGBA converts a premultiplied RGBA to a straight-alpha NRGBA. This
+// replaces gio's internal f32color.RGBAToNRGBA, which is not importable from
+// outside the gio module.
+func rgbaToNRGBA(c color.RGBA) color.NRGBA {
+	n := color.NRGBAModel.Convert(c).(color.NRGBA)
+	return n
+}
+
+// nrgbaToRGBA converts a straight-alpha NRGBA to a premultiplied RGBA.
+func nrgbaToRGBA(c color.NRGBA) color.RGBA {
+	r := color.RGBAModel.Convert(c).(color.RGBA)
+	return r
+}
 
 var (
 	dumpImages = flag.Bool("saveimages", false, "save test images")
 )
 
 var (
-	red         = f32color.RGBAToNRGBA(colornames.Red)
-	black       = f32color.RGBAToNRGBA(colornames.Black)
+	red         = rgbaToNRGBA(colornames.Red)
+	black       = rgbaToNRGBA(colornames.Black)
 	transparent = color.RGBA{}
 )
 
@@ -72,7 +85,7 @@ func verifyRef(t *testing.T, img *image.RGBA, frame int) (ok bool) {
 	if frame != 0 {
 		path = filepath.Join("refs", t.Name()+"_"+strconv.Itoa(frame)+".png")
 	}
-	b, err := ioutil.ReadFile(path)
+	b, err := os.ReadFile(path)
 	if err != nil {
 		t.Error("could not open ref:", err)
 		return
@@ -95,7 +108,7 @@ func verifyRef(t *testing.T, img *image.RGBA, frame int) (ok bool) {
 		bnd := r.Bounds()
 		for x := bnd.Min.X; x < bnd.Max.X; x++ {
 			for y := bnd.Min.Y; y < bnd.Max.Y; y++ {
-				ref.SetRGBA(x, y, f32color.NRGBAToRGBA(r.NRGBAAt(x, y)))
+				ref.SetRGBA(x, y, nrgbaToRGBA(r.NRGBAAt(x, y)))
 			}
 		}
 	default:
@@ -189,7 +202,7 @@ func saveImage(t testing.TB, file string, img *image.RGBA) {
 	bnd := img.Bounds()
 	for x := bnd.Min.X; x < bnd.Max.X; x++ {
 		for y := bnd.Min.Y; y < bnd.Max.Y; y++ {
-			nrgba.SetNRGBA(x, y, f32color.RGBAToNRGBA(img.RGBAAt(x, y)))
+			nrgba.SetNRGBA(x, y, rgbaToNRGBA(img.RGBAAt(x, y)))
 		}
 	}
 	var buf bytes.Buffer
@@ -197,7 +210,7 @@ func saveImage(t testing.TB, file string, img *image.RGBA) {
 		t.Error(err)
 		return
 	}
-	if err := ioutil.WriteFile(file, buf.Bytes(), 0666); err != nil {
+	if err := os.WriteFile(file, buf.Bytes(), 0666); err != nil {
 		t.Error(err)
 		return
 	}

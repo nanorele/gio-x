@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Unlicense OR MIT
 
-//go:build linux && !android
-// +build linux,!android
+//go:build linux
+// +build linux
 
 package explorer
 

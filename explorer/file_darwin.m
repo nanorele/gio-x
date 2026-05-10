@@ -4,7 +4,7 @@
 @end
 
 CFTypeRef newFile(CFTypeRef url) {
-    if (@available(iOS 13, macOS 10.15, *)) {
+    if (@available(macOS 10.15, *)) {
         explorer_file *f = [[explorer_file alloc] init];
         f.url = (__bridge NSURL *)url;
         [f.url startAccessingSecurityScopedResource];
@@ -19,7 +19,7 @@ CFTypeRef newFile(CFTypeRef url) {
 
 uint64_t fileRead(CFTypeRef file, uint8_t *b, uint64_t len) {
     explorer_file *f = (__bridge explorer_file *)file;
-    if (@available(iOS 13, macOS 10.15, *)) {
+    if (@available(macOS 10.15, *)) {
         NSError *err = nil;
         NSData *data = [f.handler readDataUpToLength:len error:&err];
         if (err != nil) {
@@ -35,7 +35,7 @@ uint64_t fileRead(CFTypeRef file, uint8_t *b, uint64_t len) {
 
 bool fileWrite(CFTypeRef file, uint8_t *b, uint64_t len) {
     explorer_file *f = (__bridge explorer_file *)file;
-    if (@available(iOS 13, macOS 10.15, *)) {
+    if (@available(macOS 10.15, *)) {
         NSError *err = nil;
         [f.handler writeData:[NSData dataWithBytes:b length:len] error:&err];
         if (err != nil) {
@@ -50,7 +50,7 @@ bool fileWrite(CFTypeRef file, uint8_t *b, uint64_t len) {
 
 bool fileClose(CFTypeRef file) {
     explorer_file *f = (__bridge explorer_file *)file;
-    if (@available(iOS 13, macOS 10.15, *)) {
+    if (@available(macOS 10.15, *)) {
         [f.url stopAccessingSecurityScopedResource];
 
         NSError *err = nil;

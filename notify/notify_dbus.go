@@ -1,5 +1,5 @@
-//go:build (linux && !android) || openbsd || freebsd || netbsd
-// +build linux,!android openbsd freebsd netbsd
+//go:build linux || openbsd || freebsd || netbsd
+// +build linux openbsd freebsd netbsd
 
 package notify
 

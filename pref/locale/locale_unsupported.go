@@ -1,5 +1,5 @@
-//go:build !js && !windows && !android && !linux && !darwin
-// +build !js,!windows,!android,!linux,!darwin
+//go:build !js && !windows && !linux && !darwin
+// +build !js,!windows,!linux,!darwin
 
 package locale
 

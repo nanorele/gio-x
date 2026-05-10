@@ -59,11 +59,11 @@ widget.Label{}.Layout(gtx,
 
 ## Status
 
-Most of the features is supported across Android 6+, JS and Windows 10. It will return ErrAvailableAPI for any other
-platform that isn't supported.
+Most of the features are supported across JS and Windows 10. It will return
+ErrAvailableAPI for any other platform that isn't supported.
 
-| Package                                                | OS                                                                     | 
-|--------------------------------------------------------|------------------------------------------------------------------------| 
-| [Locale](https://pkg.go.dev/github.com/nanorele/gio-x/pref/locale)   | Android 6+  <br> JS <br> Linux <br> Windows Vista+ <br> iOS <br> macOS | 
-| [Theme](https://pkg.go.dev/github.com/nanorele/gio-x/pref/theme)     | Android 4+ <br> JS <br> Windows 10+ <br> iOS <br> macOS                | 
-| [Battery](https://pkg.go.dev/github.com/nanorele/gio-x/pref/battery) | Android 6+ <br> JS (Chrome) <br> Windows Vista+                        | 
+| Package                                                              | OS                                                  |
+|----------------------------------------------------------------------|-----------------------------------------------------|
+| [Locale](https://pkg.go.dev/github.com/nanorele/gio-x/pref/locale)   | JS <br> Linux <br> Windows Vista+ <br> macOS        |
+| [Theme](https://pkg.go.dev/github.com/nanorele/gio-x/pref/theme)     | JS <br> Windows 10+ <br> macOS                      |
+| [Battery](https://pkg.go.dev/github.com/nanorele/gio-x/pref/battery) | JS (Chrome) <br> Linux <br> Windows Vista+          |

@@ -22,10 +22,11 @@ var (
 func getLanguage() string {
 	lang := make([]uint16, _LocaleNameMaxSize)
 
-	r, _, _ := _DefaultUserLang.Call(uintptr(unsafe.Pointer(&lang[0])), uintptr(_LocaleNameMaxSize))
-	if r == 0 {
-		_DefaultSystemLang.Call(uintptr(unsafe.Pointer(&lang[0])), uintptr(_LocaleNameMaxSize))
+	if r, _, _ := _DefaultUserLang.Call(uintptr(unsafe.Pointer(&lang[0])), uintptr(_LocaleNameMaxSize)); r != 0 {
+		return windows.UTF16ToString(lang)
 	}
-
-	return windows.UTF16ToString(lang)
+	if r, _, _ := _DefaultSystemLang.Call(uintptr(unsafe.Pointer(&lang[0])), uintptr(_LocaleNameMaxSize)); r != 0 {
+		return windows.UTF16ToString(lang)
+	}
+	return ""
 }

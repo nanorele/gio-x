@@ -1,12 +1,9 @@
-//go:build !android && !ios
-// +build !android,!ios
-
 package haptic
 
 import "github.com/nanorele/gio/app"
 
-// Buzzer provides methods to trigger haptic feedback. On OSes other than android,
-// all methods are no-ops.
+// Buzzer provides methods to trigger haptic feedback. All methods are no-ops
+// on the platforms supported by this build.
 type Buzzer struct {
 }
 
@@ -17,19 +14,15 @@ func (b *Buzzer) Buzz() bool {
 	return true
 }
 
-// Update does nothing on platforms other than Android. See the documentation with
-// GOOS=android for information on using this method correctly on that platform.
+// SetView is a no-op on the platforms supported by this build.
 func (b *Buzzer) SetView(_ uintptr) {
 }
 
-// Shutdown stops the background event loop that interfaces with the JVM.
-// Call this when you are done with a Buzzer to allow it to be garbage
-// collected. Do not call this method more than per Buzzer.
+// Shutdown is a no-op on the platforms supported by this build.
 func (b *Buzzer) Shutdown() {
 }
 
-// Errors returns a channel of errors from trying to interface with the JVM. This
-// channel will close when Shutdown() is invoked.
+// Errors returns a channel of errors. Always nil on the platforms supported by this build.
 func (b *Buzzer) Errors() <-chan error {
 	return nil
 }
