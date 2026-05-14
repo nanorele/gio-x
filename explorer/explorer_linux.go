@@ -8,17 +8,37 @@ package explorer
 import (
 	"crypto/rand"
 	"encoding/hex"
-	"fmt"
+	"errors"
 	"io"
 	"mime"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/godbus/dbus/v5"
 	"github.com/nanorele/gio/app"
 	"github.com/nanorele/gio/io/event"
 )
+
+// wrapErr is a minimal wrapping error type used in place of fmt.Errorf("%w").
+// It preserves both the formatted Error() string ("msg: cause") and the
+// Unwrap chain so errors.Is/errors.As keep working.
+type wrapErr struct {
+	msg string
+	err error
+}
+
+func (w *wrapErr) Error() string {
+	if w.err == nil {
+		return w.msg
+	}
+	return w.msg + ": " + w.err.Error()
+}
+
+func (w *wrapErr) Unwrap() error { return w.err }
+
+func wrap(msg string, err error) error { return &wrapErr{msg: msg, err: err} }
 
 // explorer opens file explorers using the xdg-desktop-portal dbus protocol
 // defined here:
@@ -44,9 +64,9 @@ func randString(prefix string) (string, error) {
 	var bytes [16]byte
 	n, err := rand.Read(bytes[:])
 	if err != nil {
-		return "", fmt.Errorf("unable to generate random handle: %w", err)
+		return "", wrap("unable to generate random handle", err)
 	} else if n != len(bytes) {
-		return "", fmt.Errorf("unable to read enough random data for handle")
+		return "", errors.New("unable to read enough random data for handle")
 	}
 	return prefix + hex.EncodeToString(bytes[:]), nil
 }
@@ -83,13 +103,13 @@ func (e *Explorer) exportFile(fileName string) (io.WriteCloser, error) {
 			"current_name": dbus.MakeVariant(fileName),
 		}).Store(&requestHandle)
 		if err != nil {
-			return fmt.Errorf("failed to call OpenFile: %w", err)
+			return wrap("failed to call OpenFile", err)
 		}
 
 		// Make sure we got the request object's path right. Update our subscription otherwise.
 		if requestHandle != config.expectedRequestHandle {
 			if err := conn.AddMatchSignal(dbus.WithMatchObjectPath(dbus.ObjectPath(requestHandle))); err != nil {
-				return fmt.Errorf("failed to subscribe to request: %w", err)
+				return wrap("failed to subscribe to request", err)
 			}
 			// Reset signal handling.
 			signals := make(chan *dbus.Signal, 1)
@@ -109,7 +129,7 @@ func (e *Explorer) exportFile(fileName string) (io.WriteCloser, error) {
 		// Remove the protocol from the URI.
 		parsedURL, err := url.Parse(uris[0])
 		if err != nil {
-			return fmt.Errorf("failed parsing file path %s: %w", uris[0], err)
+			return wrap("failed parsing file path "+uris[0], err)
 		}
 		filepath = parsedURL.Path
 		return nil
@@ -141,7 +161,7 @@ func (e *Explorer) withDesktopPortal(work func(conn *dbus.Conn, desktopPortal db
 	// Connect to the session bus.
 	conn, err := dbus.ConnectSessionBus()
 	if err != nil {
-		return fmt.Errorf("unable to connect to session bus: %w", err)
+		return wrap("unable to connect to session bus", err)
 	}
 	defer conn.Close()
 	// Figure out our own connection name.
@@ -151,20 +171,20 @@ func (e *Explorer) withDesktopPortal(work func(conn *dbus.Conn, desktopPortal db
 	obj := conn.Object("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop")
 	parentWindow := ""
 	if e.X11Window != 0 {
-		parentWindow = "x11:" + fmt.Sprintf("%x", e.X11Window)
+		parentWindow = "x11:" + strconv.FormatUint(uint64(e.X11Window), 16)
 	}
 	handle, err := randString("giox")
 	if err != nil {
-		return fmt.Errorf("unable to export file: %w", err)
+		return wrap("unable to export file", err)
 	}
 
 	// Predict the request object's path.
-	expectedRequestHandle := fmt.Sprintf("/org/freedesktop/portal/desktop/request/%s/%s", senderName, handle)
+	expectedRequestHandle := "/org/freedesktop/portal/desktop/request/" + senderName + "/" + handle
 
 	// Subscribe to signals on the request object's path before submitting the request to avoid
 	// race conditions.
 	if err := conn.AddMatchSignal(dbus.WithMatchObjectPath(dbus.ObjectPath(expectedRequestHandle))); err != nil {
-		return fmt.Errorf("failed to subscribe to request: %w", err)
+		return wrap("failed to subscribe to request", err)
 	}
 	// Prepare for signal handling.
 	signals := make(chan *dbus.Signal, 1)
@@ -274,13 +294,13 @@ func (e *Explorer) open(cfg configOpen) ([]io.ReadCloser, error) {
 		}
 		err := desktopPortal.Call("org.freedesktop.portal.FileChooser.OpenFile", 0, config.parentWindow, cfg.label, options).Store(&requestHandle)
 		if err != nil {
-			return fmt.Errorf("failed to call OpenFile: %w", err)
+			return wrap("failed to call OpenFile", err)
 		}
 
 		// Make sure we got the request object's path right. Update our subscription otherwise.
 		if requestHandle != config.expectedRequestHandle {
 			if err := conn.AddMatchSignal(dbus.WithMatchObjectPath(dbus.ObjectPath(requestHandle))); err != nil {
-				return fmt.Errorf("failed to subscribe to request: %w", err)
+				return wrap("failed to subscribe to request", err)
 			}
 			// Reset signal handling.
 			signals := make(chan *dbus.Signal, 1)
@@ -302,7 +322,7 @@ func (e *Explorer) open(cfg configOpen) ([]io.ReadCloser, error) {
 			// Remove the protocol from the URI.
 			parsedURL, err := url.Parse(uri)
 			if err != nil {
-				return fmt.Errorf("failed parsing file path %s: %w", uri, err)
+				return wrap("failed parsing file path "+uri, err)
 			}
 			filepaths[i] = parsedURL.Path
 		}

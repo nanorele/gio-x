@@ -1,9 +1,9 @@
 package component
 
 import (
-	"fmt"
 	"image"
 	"image/color"
+	"strconv"
 	"sync"
 	"time"
 
@@ -475,7 +475,47 @@ type AppBarOverflowActionClicked struct {
 func (a AppBarOverflowActionClicked) AppBarEvent() {}
 
 func (a AppBarOverflowActionClicked) String() string {
-	return fmt.Sprintf("clicked app bar overflow action with tag %v", a.Tag)
+	return "clicked app bar overflow action with tag " + tagString(a.Tag)
+}
+
+// tagString renders an interface{} tag as a short string without fmt.
+// It covers the common kinds used as tags (nil, string, common integer
+// widths, bool, and any value with a String() method). Unrecognized types
+// fall back to a generic placeholder.
+func tagString(v interface{}) string {
+	switch t := v.(type) {
+	case nil:
+		return "<nil>"
+	case string:
+		return t
+	case bool:
+		return strconv.FormatBool(t)
+	case int:
+		return strconv.FormatInt(int64(t), 10)
+	case int8:
+		return strconv.FormatInt(int64(t), 10)
+	case int16:
+		return strconv.FormatInt(int64(t), 10)
+	case int32:
+		return strconv.FormatInt(int64(t), 10)
+	case int64:
+		return strconv.FormatInt(t, 10)
+	case uint:
+		return strconv.FormatUint(uint64(t), 10)
+	case uint8:
+		return strconv.FormatUint(uint64(t), 10)
+	case uint16:
+		return strconv.FormatUint(uint64(t), 10)
+	case uint32:
+		return strconv.FormatUint(uint64(t), 10)
+	case uint64:
+		return strconv.FormatUint(t, 10)
+	case interface{ String() string }:
+		return t.String()
+	case error:
+		return t.Error()
+	}
+	return "<tag>"
 }
 
 // Events returns a slice of all AppBarActions to occur since the last frame.

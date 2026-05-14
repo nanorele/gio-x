@@ -1,9 +1,9 @@
 package outlay
 
 import (
-	"fmt"
 	"image"
 	"math"
+	"strconv"
 
 	"github.com/nanorele/gio/f32"
 	"github.com/nanorele/gio/layout"
@@ -39,7 +39,9 @@ type fanParams struct {
 }
 
 func (f fanParams) String() string {
-	return fmt.Sprintf("arc: %v radus: %v len: %v", f.arc, f.radius, f.len)
+	return "arc: " + strconv.FormatFloat(float64(f.arc), 'g', -1, 32) +
+		" radus: " + strconv.FormatFloat(float64(f.radius), 'g', -1, 32) +
+		" len: " + strconv.Itoa(f.len)
 }
 
 type cacheItem struct {

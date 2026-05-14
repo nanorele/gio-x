@@ -1,9 +1,10 @@
 package battery
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 )
 
 func batteryLevel() (uint8, error) {
@@ -57,18 +58,17 @@ func (bat battery) level() (lvl uint8, err error) {
 		return 0, ErrNoSystemBattery
 	}
 
-	f, err := os.Open(filepath.Join(bat.root, "capacity"))
-	if err != nil {
-		return 0, ErrNotAvailableAPI
-	}
-	defer f.Close()
-
-	_, err = fmt.Fscanf(f, "%d", &lvl)
+	raw, err := os.ReadFile(filepath.Join(bat.root, "capacity"))
 	if err != nil {
 		return 0, ErrNotAvailableAPI
 	}
 
-	return lvl, nil
+	n, err := strconv.ParseUint(strings.TrimSpace(string(raw)), 10, 8)
+	if err != nil {
+		return 0, ErrNotAvailableAPI
+	}
+
+	return uint8(n), nil
 }
 
 func (bat battery) isCharging() (bool, error) {

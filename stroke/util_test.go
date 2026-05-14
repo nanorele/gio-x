@@ -5,7 +5,6 @@ package stroke
 import (
 	"bytes"
 	"flag"
-	"fmt"
 	"image"
 	"image/color"
 	"image/png"
@@ -72,7 +71,7 @@ func run(t *testing.T, f func(o *op.Ops), c func(r result)) {
 		}
 		// Check for a reference image and make sure it is identical.
 		if !verifyRef(t, img, 0) {
-			name := fmt.Sprintf("%s-%d-bad.png", t.Name(), i)
+			name := t.Name() + "-" + strconv.Itoa(i) + "-bad.png"
 			saveImage(t, name, img)
 		}
 		c(result{t: t, img: img})

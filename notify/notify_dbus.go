@@ -4,11 +4,24 @@
 package notify
 
 import (
-	"fmt"
-
 	"github.com/esiqveland/notify"
 	dbus "github.com/godbus/dbus/v5"
 )
+
+// wrapErr is a minimal wrapping error type used in place of fmt.Errorf("%w").
+type wrapErr struct {
+	msg string
+	err error
+}
+
+func (w *wrapErr) Error() string {
+	if w.err == nil {
+		return w.msg
+	}
+	return w.msg + ": " + w.err.Error()
+}
+
+func (w *wrapErr) Unwrap() error { return w.err }
 
 type dbusNotifier struct {
 	notify.Notifier
@@ -19,11 +32,11 @@ var _ Notifier = (*dbusNotifier)(nil)
 func newNotifier() (Notifier, error) {
 	conn, err := dbus.SessionBus()
 	if err != nil {
-		return nil, fmt.Errorf("failed connecting to dbus: %w", err)
+		return nil, &wrapErr{msg: "failed connecting to dbus", err: err}
 	}
 	notifier, err := notify.New(conn)
 	if err != nil {
-		return nil, fmt.Errorf("failed creating notifier: %w", err)
+		return nil, &wrapErr{msg: "failed creating notifier", err: err}
 	}
 	return &dbusNotifier{
 		Notifier: notifier,

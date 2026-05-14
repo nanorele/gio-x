@@ -1,7 +1,7 @@
 package component
 
 import (
-	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/nanorele/gio/layout"
@@ -97,13 +97,10 @@ func (v *VisibilityAnimation) ToggleVisibility(now time.Time) {
 }
 
 func (v *VisibilityAnimation) String(gtx layout.Context) string {
-	return fmt.Sprintf(
-		"State: %v, Revealed: %f, Duration: %v, Started: %v",
-		v.State,
-		v.Revealed(gtx),
-		v.Duration,
-		v.Started.Local(),
-	)
+	return "State: " + v.State.String() +
+		", Revealed: " + strconv.FormatFloat(float64(v.Revealed(gtx)), 'f', 6, 32) +
+		", Duration: " + v.Duration.String() +
+		", Started: " + v.Started.Local().String()
 }
 
 // VisibilityAnimationState represents possible states that a VisibilityAnimation can

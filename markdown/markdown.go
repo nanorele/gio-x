@@ -7,11 +7,11 @@ package markdown
 
 import (
 	"bytes"
-	"fmt"
 	"image/color"
 	"io"
 	"math"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/nanorele/gio-x/richtext"
@@ -257,7 +257,7 @@ func (g *gioNodeRenderer) renderList(w util.BufWriter, source []byte, node ast.N
 func (g *gioNodeRenderer) renderListItem(w util.BufWriter, source []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
 	if entering {
 		if g.OrderedList {
-			g.Current.Content = fmt.Sprintf(" %d. ", g.OrderedIndex)
+			g.Current.Content = " " + strconv.Itoa(g.OrderedIndex) + ". "
 			g.OrderedIndex++
 		} else {
 			g.Current.Content = " • "

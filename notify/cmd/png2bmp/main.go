@@ -1,31 +1,40 @@
 package main
 
 import (
+	"bufio"
 	"flag"
-	"fmt"
 	"image"
 	"image/color"
 	"image/png"
 	"log"
 	"os"
+	"strconv"
 )
 
-func main() {
-	flag.Usage = func() {
-		fmt.Fprintf(flag.CommandLine.Output(), `%s converts a black and white png image into a java int array.
+const usage = ` converts a black and white png image into a java int array.
 It is suitable for embedding simple bitmap images, but hits limits
 on the length of java source code when used with larger images.
 
 NOTE: this program only examines the alpha of each pixel in the image.
 
-Use: %s [file.png] >> SomeClass.java
+Use: `
+
+const usageTail = ` [file.png] >> SomeClass.java
 
 You'll then need to tweak the java file so that these fields are
 declared inside of a class definition.
 
 Additionally, this program will create a preview of the embedded image
 in the file out.png in the current working directory.
-`, os.Args[0], os.Args[0])
+`
+
+func main() {
+	flag.Usage = func() {
+		w := flag.CommandLine.Output()
+		_, _ = w.Write([]byte(os.Args[0]))
+		_, _ = w.Write([]byte(usage))
+		_, _ = w.Write([]byte(os.Args[0]))
+		_, _ = w.Write([]byte(usageTail))
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -39,9 +48,13 @@ in the file out.png in the current working directory.
 		log.Fatalf("Failed decoding image: %v", err)
 	}
 	bounds := pngData.Bounds()
-	fmt.Printf("\tprivate static int height = %d;\n", bounds.Dy())
-	fmt.Printf("\tprivate static int width = %d;\n", bounds.Dx())
-	fmt.Printf("\tprivate static int[] data = {")
+	stdout := bufio.NewWriter(os.Stdout)
+	defer stdout.Flush()
+	_, _ = stdout.WriteString("\tprivate static int height = ")
+	_, _ = stdout.WriteString(strconv.Itoa(bounds.Dy()))
+	_, _ = stdout.WriteString(";\n\tprivate static int width = ")
+	_, _ = stdout.WriteString(strconv.Itoa(bounds.Dx()))
+	_, _ = stdout.WriteString(";\n\tprivate static int[] data = {")
 	out := image.NewRGBA(bounds)
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
@@ -50,14 +63,14 @@ in the file out.png in the current working directory.
 			ratio := (float64(a) / 0xffff)
 			asByte := uint8(256 * ratio)
 			scaled := int32(asByte) << 24 // ARGB, so alpha needs to be first
-			fmt.Printf("%d", scaled)
+			_, _ = stdout.WriteString(strconv.FormatInt(int64(scaled), 10))
 			if x != bounds.Max.X-1 || y != bounds.Max.Y-1 {
-				fmt.Printf(",")
+				_ = stdout.WriteByte(',')
 			}
 			out.SetRGBA(x, y, color.RGBA{A: asByte})
 		}
 	}
-	fmt.Printf("};")
+	_, _ = stdout.WriteString("};")
 	outFile, err := os.Create("out.png")
 	if err != nil {
 		log.Fatalf("failed opening output file: %v", err)

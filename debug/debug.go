@@ -2,7 +2,7 @@
 package debug
 
 import (
-	"fmt"
+	"errors"
 	"image"
 	"image/color"
 	"strconv"
@@ -193,7 +193,7 @@ func (c *ConstraintEditor) Wrap(w layout.Widget) layout.Widget {
 func rgb(s string) color.NRGBA {
 	s = strings.TrimPrefix(s, "#")
 	if len(s)%2 != 0 || len(s) > 8 {
-		panic(fmt.Errorf("invalid color #%s", s))
+		panic(errors.New("invalid color #" + s))
 	}
 	r, err := strconv.ParseUint(s[:2], 16, 8)
 	if err != nil {
@@ -270,6 +270,18 @@ func recorded(call op.CallOp, dims layout.Dimensions) layout.Widget {
 		call.Add(gtx.Ops)
 		return dims
 	}
+}
+
+// pointLabel returns a string of the form "(x,y)<suffix>" without using fmt.
+func pointLabel(p image.Point, suffix string) string {
+	buf := make([]byte, 0, 16+len(suffix))
+	buf = append(buf, '(')
+	buf = strconv.AppendInt(buf, int64(p.X), 10)
+	buf = append(buf, ',')
+	buf = strconv.AppendInt(buf, int64(p.Y), 10)
+	buf = append(buf, ')')
+	buf = append(buf, suffix...)
+	return string(buf)
 }
 
 // Layout the constraint editor to debug the layout of w.
@@ -364,11 +376,11 @@ func (c *ConstraintEditor) Layout(gtx layout.Context, w layout.Widget) layout.Di
 		minSpec := outline(gtx.Ops, lineWidth, gtx.Constraints.Min)
 		maxSpec := outline(gtx.Ops, lineWidth, gtx.Constraints.Max)
 		// Display textual overlays.
-		minText := fmt.Sprintf("(%d,%d) Min", gtx.Constraints.Min.X, gtx.Constraints.Min.Y)
+		minText := pointLabel(gtx.Constraints.Min, " Min")
 		minOp, minDims := labelOp(gtx, c.TextSize, c.MinColor, minText)
-		maxText := fmt.Sprintf("(%d,%d) Max", gtx.Constraints.Max.X, gtx.Constraints.Max.Y)
+		maxText := pointLabel(gtx.Constraints.Max, " Max")
 		maxOp, maxDims := labelOp(gtx, c.TextSize, c.MaxColor, maxText)
-		szText := fmt.Sprintf("(%d,%d) Size", dims.Size.X, dims.Size.Y)
+		szText := pointLabel(dims.Size, " Size")
 		szOp, szDims := labelOp(gtx, c.TextSize, c.SizeColor, szText)
 		rec := op.Record(gtx.Ops)
 

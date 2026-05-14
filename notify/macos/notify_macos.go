@@ -128,8 +128,9 @@ cancel(void *nid, unsigned char *errorCode) {
 import "C"
 
 import (
-	"fmt"
+	"errors"
 	"runtime"
+	"strconv"
 	"unsafe"
 )
 
@@ -159,11 +160,11 @@ func toErr(errCode C.uchar) error {
 	case C.NIOTIFY_SUCCESS:
 		return nil
 	case C.NIOTIFY_NO_PERMISSION:
-		return fmt.Errorf("permission denied")
+		return errors.New("permission denied")
 	case C.NIOTIFY_NO_BUNDLE:
-		return fmt.Errorf("no app bundle detected")
+		return errors.New("no app bundle detected")
 	default:
-		return fmt.Errorf("unknown error: %v", errCode)
+		return errors.New("unknown error: " + strconv.FormatUint(uint64(errCode), 10))
 	}
 }
 
@@ -185,7 +186,7 @@ func notify(cid *C.char, title, content string) (*Notification, error) {
 
 func (n *Notification) Cancel() error {
 	if n == nil {
-		return fmt.Errorf("attempted to cancel nil notification")
+		return errors.New("attempted to cancel nil notification")
 	}
 	var errCode C.uchar
 	C.cancel(unsafe.Pointer(n), &errCode)
