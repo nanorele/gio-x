@@ -7,7 +7,7 @@ require (
 	github.com/andybalholm/stroke v0.0.0-20251027184313-5126dd7227a1
 	github.com/esiqveland/notify v0.13.3
 	github.com/godbus/dbus/v5 v5.2.2
-	github.com/nanorele/gio v1.2.1
+	github.com/nanorele/gio v1.2.6
 	github.com/yuin/goldmark v1.8.2
 	golang.org/x/exp v0.0.0-20260508232706-74f9aab9d74a
 	golang.org/x/exp/shiny v0.0.0-20260508232706-74f9aab9d74a
