@@ -143,8 +143,8 @@ func TestCaretXYInWrap_Bounds(t *testing.T) {
 	}
 
 	x, l := CaretXYInWrap(glyphs, 0)
-	if l != glyphs[0].line {
-		t.Errorf("line mismatch at byteOff=0: got %d want %d", l, glyphs[0].line)
+	if l != glyphs[0].line() {
+		t.Errorf("line mismatch at byteOff=0: got %d want %d", l, glyphs[0].line())
 	}
 	_ = x
 
@@ -153,11 +153,11 @@ func TestCaretXYInWrap_Bounds(t *testing.T) {
 	if x2 != (last.x + last.advance).Round() {
 		t.Errorf("past-end x=%d want %d", x2, (last.x + last.advance).Round())
 	}
-	if l2 != last.line {
-		t.Errorf("past-end line=%d want %d", l2, last.line)
+	if l2 != last.line() {
+		t.Errorf("past-end line=%d want %d", l2, last.line())
 	}
 
-	mid := glyphs[len(glyphs)/2].byteStart
+	mid := int(glyphs[len(glyphs)/2].byteStart)
 	_, _ = CaretXYInWrap(glyphs, mid)
 }
 
@@ -167,12 +167,12 @@ func TestCaretXYInWrap_AfterBreak(t *testing.T) {
 	glyphs := ShapeChunkForWrap(sh, font.Font{}, 12, gtx, []byte("hello world wrap me"), 30)
 
 	for i := range len(glyphs) - 1 {
-		if glyphs[i].isBreak {
-			target := glyphs[i+1].byteStart
+		if glyphs[i].isBreak() {
+			target := int(glyphs[i+1].byteStart)
 			_, l := CaretXYInWrap(glyphs, target)
-			if l != glyphs[i].line {
+			if l != glyphs[i].line() {
 
-				t.Logf("post-break byteOff=%d returned line %d (prev line was %d)", target, l, glyphs[i].line)
+				t.Logf("post-break byteOff=%d returned line %d (prev line was %d)", target, l, glyphs[i].line())
 			}
 			return
 		}
@@ -208,8 +208,8 @@ func TestByteOffInWrap_Lookup(t *testing.T) {
 
 	high := WrapMaxLine(glyphs) + 50
 	got := ByteOffInWrap(glyphs, 0, high)
-	if got != glyphs[len(glyphs)-1].byteEnd {
-		t.Errorf("non-existent line: got %d want %d", got, glyphs[len(glyphs)-1].byteEnd)
+	if got != int(glyphs[len(glyphs)-1].byteEnd) {
+		t.Errorf("non-existent line: got %d want %d", got, int(glyphs[len(glyphs)-1].byteEnd))
 	}
 }
 
