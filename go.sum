@@ -15,8 +15,8 @@ github.com/go-ole/go-ole v1.3.0/go.mod h1:5LS6F96DhAwUc7C+1HLexzMXY1xGRSryjyPPKW
 github.com/godbus/dbus/v5 v5.1.0/go.mod h1:xhWf0FNVPg57R7Z0UbKHbJfkEywrmjJnf7w5xrFpKfA=
 github.com/godbus/dbus/v5 v5.2.2 h1:TUR3TgtSVDmjiXOgAAyaZbYmIeP3DPkld3jgKGV8mXQ=
 github.com/godbus/dbus/v5 v5.2.2/go.mod h1:3AAv2+hPq5rdnr5txxxRwiGjPXamgoIHgz9FPBfOp3c=
-github.com/nanorele/gio v1.4.0 h1:e//e3o4YkYPdO9cNfAFY9s6hWY2wysFMuoeWZpDG9Vw=
-github.com/nanorele/gio v1.4.0/go.mod h1:zTf23RjHLUdQcyCraB3Ar7I68jNB81MRiqS4NfxVIjQ=
+github.com/nanorele/gio v1.4.7 h1:YL/t529Nou0w2Mhb0ssFsL1bCC/jynnrQTPbvJasPf8=
+github.com/nanorele/gio v1.4.7/go.mod h1:zTf23RjHLUdQcyCraB3Ar7I68jNB81MRiqS4NfxVIjQ=
 github.com/nanorele/gio-shader v1.0.0 h1:NyxLgvitZuKCy8YBi4kOvt4jo2DVk/UaTesenI+h0KA=
 github.com/nanorele/gio-shader v1.0.0/go.mod h1:Y0ItuWbLAtwV+RVE6iJ5dD9jfhUKDC8cVPE0/IrqWEY=
 github.com/nanorele/typesetting v1.0.1 h1:etg4kNIE+CyaDFxhHIKpkEvMjOtDNF0S5ENVdbycEaA=

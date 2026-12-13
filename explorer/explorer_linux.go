@@ -15,6 +15,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/godbus/dbus/v5"
 	"github.com/nanorele/gio/app"
@@ -45,6 +46,13 @@ func wrap(msg string, err error) error { return &wrapErr{msg: msg, err: err} }
 // https://flatpak.github.io/xdg-desktop-portal/#gdbus-org.freedesktop.portal.FileChooser
 type explorer struct {
 	X11Window uintptr
+
+	parentMu sync.Mutex
+	parent   func() (string, func())
+}
+
+type portalParent interface {
+	PortalHandle() (string, func())
 }
 
 func newExplorer(w *app.Window) *explorer {
@@ -55,7 +63,28 @@ func (e *Explorer) listenEvents(ev event.Event) {
 	switch ev := ev.(type) {
 	case app.X11ViewEvent:
 		e.X11Window = ev.Window
+	case app.WaylandViewEvent:
+		var parent func() (string, func())
+		if p, ok := any(ev).(portalParent); ok && ev.Valid() {
+			parent = p.PortalHandle
+		}
+		e.parentMu.Lock()
+		e.parent = parent
+		e.parentMu.Unlock()
 	}
+}
+
+func (e *Explorer) parentWindow() (string, func()) {
+	if e.X11Window != 0 {
+		return "x11:" + strconv.FormatUint(uint64(e.X11Window), 16), func() {}
+	}
+	e.parentMu.Lock()
+	parent := e.parent
+	e.parentMu.Unlock()
+	if parent == nil {
+		return "", func() {}
+	}
+	return parent()
 }
 
 // randString generates a string of the form prefix+hexnumber, where hexnumber
@@ -169,10 +198,8 @@ func (e *Explorer) withDesktopPortal(work func(conn *dbus.Conn, desktopPortal db
 
 	// Determine parameters for the methods we will call.
 	obj := conn.Object("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop")
-	parentWindow := ""
-	if e.X11Window != 0 {
-		parentWindow = "x11:" + strconv.FormatUint(uint64(e.X11Window), 16)
-	}
+	parentWindow, releaseParent := e.parentWindow()
+	defer releaseParent()
 	handle, err := randString("giox")
 	if err != nil {
 		return wrap("unable to export file", err)
